@@ -31,13 +31,13 @@ spec:
     repoURL: git@github.com:Manomenu/automat-operat.git
     # ↓ THE DEPLOYMENT IS TWO VALUES, CHANGED TOGETHER: this commit (the chart) and image.tag below
     # (its image, sha-<first 7 characters of the commit>). `just argo deploy <app>` moves both.
-    targetRevision: dce3623f2f7357c337fb884c930aeefe62409c0f
+    targetRevision: 1e37bb192c6668660e79d85eaf89f55100d28f0f
     path: deploy/chart
     helm:
       parameters:
         # Image of the commit in targetRevision — the other half of the deployment.
         - name: image.tag
-          value: sha-dce3623
+          value: sha-1e37bb1
         # docker-registry Secret from setup.sh — images of a private repo are private.
         - name: image.pullSecret
           value: ghcr-pull
