@@ -31,13 +31,13 @@ spec:
     repoURL: git@github.com:Manomenu/automat-operat.git
     # ↓ THE DEPLOYMENT IS TWO VALUES, CHANGED TOGETHER: this commit (the chart) and image.tag below
     # (its image, sha-<first 7 characters of the commit>). `just argo deploy <app>` moves both.
-    targetRevision: 59558b6f68c5c61f4f6933ffed774c2595290df9
+    targetRevision: dce3623f2f7357c337fb884c930aeefe62409c0f
     path: deploy/chart
     helm:
       parameters:
         # Image of the commit in targetRevision — the other half of the deployment.
         - name: image.tag
-          value: sha-59558b6
+          value: sha-dce3623
         # docker-registry Secret from setup.sh — images of a private repo are private.
         - name: image.pullSecret
           value: ghcr-pull
@@ -53,6 +53,10 @@ spec:
         # Secret openrouter (OPENROUTER_API_KEY) from the same setup.sh.
         - name: server.openrouterSecret
           value: openrouter
+        # Vision model per environment: dev runs the free Nemotron (the free Gemma is often 429);
+        # production should name a paid model without data collection (photos of clients' flats).
+        - name: server.openrouterModel
+          value: nvidia/nemotron-3.5-super-vl:free
         # Host from terraform/edge/edge.auto.tfvars (apps.automat-operat-dev). Must match
         # character for character — otherwise Traefik answers 404 even though login and the tunnel work.
         - name: ingress.host
