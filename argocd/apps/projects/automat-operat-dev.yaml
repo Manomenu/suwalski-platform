@@ -41,7 +41,7 @@ spec:
         # docker-registry Secret from setup.sh — images of a private repo are private.
         - name: image.pullSecret
           value: ghcr-pull
-        # Both made by scripts/projects/automat-operat/dev/setup.sh: DATABASE_URL to the shared
+        # Both made by scripts/projects/automat-operat/dev/setup.sh: ConnectionStrings__Default to the shared
         # PostgreSQL, and what the server needs to verify the Cloudflare Access login.
         - name: server.databaseSecret
           value: database

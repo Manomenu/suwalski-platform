@@ -3,7 +3,7 @@
 #
 #   .secrets/automat-operat-dev.env  ──>  terraform/edge/access/automat-operat-dev.json  (group "automat-operat-dev")
 #   .secrets/automat-operat.env      ──>  Secret ghcr-pull in namespace automat-operat-dev  (project token)
-#   (generated in the cluster)       ──>  Secret database in namespace automat-operat-dev   (DATABASE_URL)
+#   (generated in the cluster)       ──>  Secret database in namespace automat-operat-dev   (ConnectionStrings__Default)
 #   .secrets/automat-operat-dev.env  ──>  Secret geoapify in namespace automat-operat-dev   (GEOAPIFY_API_KEY)
 #   .secrets/automat-operat-dev.env  ──>  Secret openrouter in namespace automat-operat-dev (OPENROUTER_API_KEY)
 #   terraform/edge outputs           ──>  ConfigMap cloudflare-access in automat-operat-dev (login check)
@@ -64,7 +64,9 @@ echo "== cluster =="
 if cluster_available; then
     registry_secret "$NAMESPACE" ghcr-pull ghcr.io "$GHCR_USER" "$GHCR_TOKEN"
     # Role and database are declared in argocd/manifests/postgres/.
-    database_access "$NAMESPACE" automat_operat_dev
+    # The server is .NET: Npgsql reads only Key=value connection strings, so the Secret carries
+    # ConnectionStrings__Default, not DATABASE_URL.
+    database_access "$NAMESPACE" automat_operat_dev npgsql
     access_config "$NAMESPACE" automat-operat-dev
     secret "$NAMESPACE" geoapify "GEOAPIFY_API_KEY=${CURRENT[GEOAPIFY_API_KEY]}"
     secret "$NAMESPACE" openrouter "OPENROUTER_API_KEY=${CURRENT[OPENROUTER_API_KEY]}"
