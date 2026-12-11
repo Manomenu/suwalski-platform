@@ -1,0 +1,102 @@
+# Nightly backup at 03:30 and the monthly restore check on the 3rd at 05:00 (script.yaml).
+# Restic's cache is an emptyDir: rebuilt from the repository's index each run (small).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+spec:
+  schedule: "30 3 * * *"
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 21600   # the first upload (~10 GB) fits easily in 6 h
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: restic
+              image: restic/restic:0.20.0
+              command: ["/bin/sh", "/script/run.sh", "backup"]
+              env:
+                # Not secret: where the copy lives. B2 through its S3 API — what restic recommends
+                # for B2 (docs: "Preparing a new repository"). Bucket in EU Central.
+                - name: RESTIC_REPOSITORY
+                  value: s3:https://s3.eu-central-003.backblazeb2.com/suwalski-nas-offsite-c3eaa9
+                - name: AWS_DEFAULT_REGION
+                  value: eu-central-003
+              envFrom:
+                - secretRef:
+                    name: offsite-backup
+              resources:
+                requests: { cpu: 100m, memory: 256Mi }
+                limits: { memory: 1Gi }
+              volumeMounts:
+                - { name: nas, mountPath: /nas, readOnly: true }
+                - { name: script, mountPath: /script, readOnly: true }
+                - { name: cache, mountPath: /cache }
+          volumes:
+            - name: nas
+              persistentVolumeClaim:
+                claimName: nas-home
+                readOnly: true
+            - name: script
+              configMap:
+                name: offsite-backup-script
+            - name: cache
+              emptyDir: {}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: verify
+spec:
+  schedule: "0 5 3 * *"
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 21600
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: restic
+              image: restic/restic:0.20.0
+              command: ["/bin/sh", "/script/run.sh", "verify"]
+              env:
+                # Not secret: where the copy lives. B2 through its S3 API — what restic recommends
+                # for B2 (docs: "Preparing a new repository"). Bucket in EU Central.
+                - name: RESTIC_REPOSITORY
+                  value: s3:https://s3.eu-central-003.backblazeb2.com/suwalski-nas-offsite-c3eaa9
+                - name: AWS_DEFAULT_REGION
+                  value: eu-central-003
+              envFrom:
+                - secretRef:
+                    name: offsite-backup
+              resources:
+                requests: { cpu: 100m, memory: 256Mi }
+                limits: { memory: 1Gi }
+              volumeMounts:
+                - { name: nas, mountPath: /nas, readOnly: true }
+                - { name: script, mountPath: /script, readOnly: true }
+                - { name: cache, mountPath: /cache }
+                - { name: restore, mountPath: /restore }
+          volumes:
+            - name: nas
+              persistentVolumeClaim:
+                claimName: nas-home
+                readOnly: true
+            - name: script
+              configMap:
+                name: offsite-backup-script
+            - name: cache
+              emptyDir: {}
+            - name: restore
+              emptyDir: {}

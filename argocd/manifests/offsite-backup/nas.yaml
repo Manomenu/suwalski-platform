@@ -1,0 +1,36 @@
+# The owner's NAS home folder, READ-ONLY: the backup only reads, so a bug in it cannot touch the
+# originals.
+#
+# OMV: shared folder "home", NFS export /export/home for 192.168.0.119 only (ro, no_root_squash —
+# restic reads every file as root), mounted over NFSv4 as /home. Made by hand, like the other OMV
+# settings (docs/nas.md).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: offsite-backup-nas-home
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes: [ReadOnlyMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.2, hard, ro]
+  nfs:
+    server: 192.168.0.197
+    path: /home   # NFSv4: relative to the export root /export (fsid=0)
+    readOnly: true
+  claimRef:
+    namespace: offsite-backup
+    name: nas-home
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nas-home
+spec:
+  storageClassName: ""
+  volumeName: offsite-backup-nas-home
+  accessModes: [ReadOnlyMany]
+  resources:
+    requests:
+      storage: 1Ti

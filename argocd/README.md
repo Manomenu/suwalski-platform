@@ -12,6 +12,7 @@ apps/                                 Application'y — root app czyta ten katal
 │   ├── postgres.yaml                 jeden współdzielony PostgreSQL: bazy i role projektów
 │   ├── tailscale.yaml                węzeł w tailnecie — wyjście do maszyn tylko z Tailscale
 │   ├── immich.yaml                   kopia zdjęć i nagrań z telefonu na NAS pod immich.k8s.suwalski.internal
+│   ├── offsite-backup.yaml           nocna kopia folderów z NAS-a poza dom (restic → Backblaze B2)
 │   └── traggo.yaml                   czas pracy dla klientów (tylko sieć domowa) pod traggo.k8s.suwalski.internal
 └── projects/                         aplikacje — po pliku na projekt i środowisko
     ├── suwalski-investing-tools.yaml namespace suw-inv-tools
@@ -32,6 +33,10 @@ manifests/                            manifesty elementów platformy, które nie
 │   ├── config.yaml                   ustawienia Immich w gicie (szablon rok/miesiąc, bez ML)
 │   ├── server.yaml                   serwer + ingress
 │   └── valkey.yaml                   kolejka zadań
+├── offsite-backup/                   para z apps/platform/offsite-backup.yaml
+│   ├── nas.yaml                      folder domowy z NAS-a po NFS, tylko do odczytu
+│   ├── script.yaml                   co i jak kopiujemy (backup / verify) i raport do Gatusa
+│   └── cronjobs.yaml                 kopia co noc 03:30, test odtworzenia 3. dnia miesiąca
 ├── tailscale/                        para z apps/platform/tailscale.yaml
 │   └── daemonset.yaml
 └── traggo/                           para z apps/platform/traggo.yaml

@@ -1,0 +1,33 @@
+# Offsite backup — a copy of the NAS folders that matter, outside the home (3-2-1): every night
+# restic sends what changed to Backblaze B2 (EU), encrypted before it leaves the house.
+#
+# Manifests in THIS repo (argocd/manifests/offsite-backup/): an upstream restic image, our script.
+# Secrets (B2 key, repository password, Gatus token): scripts/setup.sh, "offsite-backup" Secret.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: offsite-backup
+  namespace: argocd
+  # Alerts (terraform/platform/notifications.tf): failures to #suw-platf-notif. A failed or missed
+  # night is reported by Gatus (external endpoints "kopia poza domem", "odtworzenie kopii").
+  annotations:
+    notifications.argoproj.io/subscribe.on-sync-failed.suw-platf-notif: ""
+    notifications.argoproj.io/subscribe.on-health-degraded.suw-platf-notif: ""
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/Manomenu/suwalski-platform.git
+    targetRevision: master
+    path: argocd/manifests/offsite-backup
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: offsite-backup
+
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true

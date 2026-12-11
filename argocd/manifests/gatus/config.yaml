@@ -37,6 +37,30 @@ data:
       title: "suwalski-platform — status"
       header: "suwalski-platform"
 
+    # Jobs that report themselves (push) instead of being checked. heartbeat: no report within the
+    # interval is a failure too, so a job that silently stopped running is caught. The token is
+    # GATUS_OFFSITE_TOKEN from the gatus-discord Secret (scripts/setup.sh).
+    external-endpoints:
+      - name: kopia poza domem
+        group: platforma
+        token: "${GATUS_OFFSITE_TOKEN}"
+        heartbeat:
+          interval: 26h   # nightly backup (argocd/manifests/offsite-backup/), with slack
+        alerts:
+          - type: discord
+            failure-threshold: 1
+            success-threshold: 1
+
+      - name: odtworzenie kopii
+        group: platforma
+        token: "${GATUS_OFFSITE_TOKEN}"
+        heartbeat:
+          interval: 768h  # monthly restore check (32 days)
+        alerts:
+          - type: discord
+            failure-threshold: 1
+            success-threshold: 1
+
     endpoints:
       # ── platform ───────────────────────────────────────────────────────────────
       - name: tunel Cloudflare

@@ -68,3 +68,27 @@ RAID1 btrfs → udział SMB właściciela → folder „Phone” = folder wspó�
 Oryginały leżą w `Phone/library/<użytkownik>/<rok>/<miesiąc>/` i są widoczne z komputera w
 udziale SMB. Węzeł potrzebuje `nfs-common` — instaluje go `just cluster nas-disk`. Baza Immich jest
 we wspólnym PostgreSQL (klasa `nas`), bo Postgres nie może stać na udziale sieciowym.
+
+## Kopia poza domem (3-2-1)
+
+NAS to jedna macierz w jednym domu: pożar, kradzież albo błąd zabierają oryginały i kopię naraz.
+Dlatego co noc restic wysyła zmiany do Backblaze B2 (`argocd/manifests/offsite-backup/`):
+
+| Co | Gdzie / jak |
+| --- | --- |
+| Kopiowane | `Phone` (bez miniatur i przekodowanych filmów Immicha), `kariera`, `Pictures`, `Videos`, `random` |
+| Celowo nie | `b2b` (dane klientów), zrzuty PostgreSQL, kopie Proxmoksa |
+| Dostęp do NAS | eksport NFS `/export/home` (NFSv4: `/home`), tylko dla 192.168.0.119, **ro**, no_root_squash ← omv-rpc |
+| Cel | bucket `suwalski-nas-offsite-c3eaa9`, EU Central, prywatny, „Keep only the last version” |
+| Szyfrowanie | restic szyfruje przed wysłaniem; hasło `RESTIC_PASSWORD` w `.secrets/platform.env` i w Bitwardenie |
+| Historia | 7 dziennych, 4 tygodniowe, 12 miesięcznych |
+| Pewność | 3. dnia miesiąca: odczyt 10% danych z B2 i odtworzenie jednego zdjęcia porównane z NAS-em |
+| Alarm | Gatus („kopia poza domem”, „odtworzenie kopii”): błąd albo brak raportu → Discord |
+| Koszty | limity w B2 (Caps & Alerts): 0,05 $/dzień za przechowywanie, 0,10 $/dzień za pobieranie, mail przy 75% i 100% |
+
+**Co jest w kodzie, a co nie:** bucket, klucz tylko do niego, limity i filtr maili („Homelab”) są
+wyklikane w panelu Backblaze i Gmaila; eksport NFS — przez omv-rpc. Reszta jest w gicie.
+
+**Odtworzenie bez klastra:** na dowolnym komputerze z resticiem ustaw `RESTIC_REPOSITORY`
+(z `cronjobs.yaml`), `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` (klucz B2) i `RESTIC_PASSWORD`,
+potem `restic snapshots` i `restic restore latest --target <katalog>`.

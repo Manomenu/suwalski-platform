@@ -1,0 +1,59 @@
+# What the backup does. One script, two modes:
+#   backup — nightly: send what changed, then keep 7 daily, 4 weekly and 12 monthly snapshots.
+#   verify — monthly: read back a tenth of the stored data and restore one file, compared with
+#            the NAS byte for byte. A backup is only as good as its last restore.
+# Each run reports to Gatus (external endpoint, heartbeat): a failure, or no report at all,
+# ends up on Discord.
+#
+# WHAT is backed up is decided here. Left out on purpose: b2b (client data), the PostgreSQL
+# dumps and the Proxmox backups (they live on the NAS only).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: offsite-backup-script
+data:
+  run.sh: |
+    #!/bin/sh
+    set -eu
+    MODE="$1"
+    SRC=/nas/maniumek
+    PATHS="Phone kariera Pictures Videos random"
+    export RESTIC_CACHE_DIR=/cache
+
+    report() {
+      # $1 = true|false, $2 = Gatus endpoint key. Busybox wget: no curl in the restic image.
+      wget -q -O /dev/null --header "Authorization: Bearer $GATUS_TOKEN" --post-data "" \
+        "http://gatus.gatus.svc.cluster.local/api/v1/endpoints/$2/external?success=$1" ||
+        echo "could not report to Gatus" >&2
+    }
+
+    case "$MODE" in
+      backup)
+        KEY=platforma_kopia-poza-domem
+        trap 'report false "$KEY"' EXIT
+        # First night: the repository does not exist yet.
+        restic cat config >/dev/null 2>&1 || restic init
+        cd "$SRC"
+        # --host: pods change names every night, the parent snapshot is found by host.
+        # Immich's thumbnails and transcoded videos are rebuilt from the originals: not worth paying for.
+        restic backup --host k3s --one-file-system \
+          --exclude Phone/thumbs --exclude Phone/encoded-video $PATHS
+        restic forget --host k3s --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+        ;;
+      verify)
+        KEY=platforma_odtworzenie-kopii
+        trap 'report false "$KEY"' EXIT
+        restic check --read-data-subset=10%
+        # One random file from the latest snapshot, restored and compared with the original.
+        FILE="$(restic ls --host k3s latest | grep "/Phone/library/.*\.[A-Za-z0-9]*$" | shuf -n 1)"
+        restic restore --host k3s latest --target /restore --include "$FILE"
+        cmp "/restore$FILE" "$FILE"
+        echo "restored and identical: $FILE"
+        ;;
+      *)
+        echo "usage: run.sh backup|verify" >&2
+        exit 2
+        ;;
+    esac
+    trap - EXIT
+    report true "$KEY"

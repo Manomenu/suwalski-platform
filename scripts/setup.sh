@@ -11,6 +11,7 @@
 #                           ├──>  terraform/edge/secrets.auto.tfvars      (Cloudflare token, state passphrase)
 #                           ├──>  terraform/platform/secrets.auto.tfvars  (state passphrase)
 #                           ├──>  terraform/edge/access/admin.json        (group "admin": you)
+#                           ├──>  Secret offsite-backup + GATUS_OFFSITE_TOKEN in gatus-discord (offsite backup)
 #                           └──>  Secret cloudflared-token in the cluster*
 #
 #   * the tunnel token does not come from .secrets/ but from the terraform/edge output — it is
@@ -93,9 +94,25 @@ if [ -z "${CURRENT[HOMEPAGE_PROXMOX_TOKEN]:-}" ]; then
     fi
 fi
 
+# Offsite backup (argocd/manifests/offsite-backup/): restic to Backblaze B2. The key is limited to
+# the one bucket: B2 → Application Keys → Add a New Application Key, bucket
+# suwalski-nas-offsite-c3eaa9, Read and Write. B2 shows the secret half only once — a lost key is
+# simply made again.
+ask B2_KEY_ID "Backblaze B2 keyID of the offsite backup key. Enter = off" "off" silent
+ask B2_APPLICATION_KEY "Backblaze B2 applicationKey of the same key. Enter = off" "off" silent
+# Encrypts the backup before it leaves the house. LOSING IT LOSES THE BACKUP: nobody, Backblaze
+# included, can read the copy without it — hence `just secrets backup` right after.
+ask RESTIC_PASSWORD \
+    "Password of the offsite backup (restic repository). KEEP A COPY — the backup is unreadable without it" \
+    "$(openssl rand -base64 33 | tr -d '\n')" silent
+# The backup jobs prove to Gatus that they ran (external endpoints in argocd/manifests/gatus/).
+ask GATUS_OFFSITE_TOKEN "Token the backup jobs report to Gatus with (generated)" \
+    "$(openssl rand -hex 24)" silent
+
 echo
 save_source PROXMOX_API_TOKEN SSH_PUBLIC_KEY CLOUDFLARE_API_TOKEN ACCESS_ADMIN STATE_PASSPHRASE \
-    DISCORD_SUW_PLATF_NOTIF DISCORD_SUW_PLATF_DEPLOYMENTS_NOTIF TS_AUTHKEY ADGUARD_USER ADGUARD_PASSWORD HOMEPAGE_PROXMOX_TOKEN
+    DISCORD_SUW_PLATF_NOTIF DISCORD_SUW_PLATF_DEPLOYMENTS_NOTIF TS_AUTHKEY ADGUARD_USER ADGUARD_PASSWORD HOMEPAGE_PROXMOX_TOKEN \
+    B2_KEY_ID B2_APPLICATION_KEY RESTIC_PASSWORD GATUS_OFFSITE_TOKEN
 
 # ── distribution: terraform/cluster ───────────────────────────────────────────
 echo
@@ -167,6 +184,19 @@ if cluster_available; then
 
     # Immich (argocd/manifests/immich/): its role and database are in argocd/manifests/postgres/.
     database_access immich immich
+
+    # Offsite backup: the jobs' Secret, and the same token in Gatus (it refuses to start without it).
+    secret_key gatus gatus-discord GATUS_OFFSITE_TOKEN "${CURRENT[GATUS_OFFSITE_TOKEN]}"
+    kubectl -n gatus rollout restart deployment/gatus >/dev/null 2>&1 || true
+    if [ "${CURRENT[B2_KEY_ID]}" != off ] && [ "${CURRENT[B2_APPLICATION_KEY]}" != off ]; then
+        secret offsite-backup offsite-backup \
+            "AWS_ACCESS_KEY_ID=${CURRENT[B2_KEY_ID]}" \
+            "AWS_SECRET_ACCESS_KEY=${CURRENT[B2_APPLICATION_KEY]}" \
+            "RESTIC_PASSWORD=${CURRENT[RESTIC_PASSWORD]}" \
+            "GATUS_TOKEN=${CURRENT[GATUS_OFFSITE_TOKEN]}"
+    else
+        echo "  skipped: offsite backup (no B2 key)"
+    fi
 
     if [ "${CURRENT[TS_AUTHKEY]}" != off ]; then
         secret tailscale tailscale-auth "TS_AUTHKEY=${CURRENT[TS_AUTHKEY]}"
