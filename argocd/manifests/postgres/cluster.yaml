@@ -28,6 +28,20 @@ spec:
     limits: { memory: 512Mi }
 
   postgresql:
+    # VectorChord for Immich (immich database only; the others never create it). Mounted from its
+    # extension-only image (Kubernetes image volume, needs PostgreSQL 18), so the PostGIS image above
+    # stays as it is. Paths are relative to the mounted image. It must be preloaded: changing this
+    # list restarts PostgreSQL, a short outage for every project.
+    shared_preload_libraries:
+      - vchord
+    extensions:
+      - name: vchord
+        image:
+          reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1
+        extension_control_path:
+          - usr/share/postgresql/18
+        dynamic_library_path:
+          - usr/lib/postgresql/18/lib
     parameters:
       shared_buffers: 128MB
 
