@@ -54,8 +54,9 @@ spec:
             periodSeconds: 30
             failureThreshold: 5
           resources:
-            requests: { cpu: 100m, memory: 512Mi }
-            limits: { memory: 1536Mi }
+            # 3Gi: 1.5Gi was OOM-killed by the first upload (thumbnails + video transcoding).
+            requests: { cpu: 100m, memory: 768Mi }
+            limits: { memory: 3Gi }
           volumeMounts:
             - { name: library, mountPath: /data }
             - { name: config, mountPath: /config, readOnly: true }

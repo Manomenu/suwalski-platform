@@ -3,6 +3,8 @@
 #
 # - Storage template on: originals land as <year>/<month>/<file name>, browsable on the share.
 # - Machine learning off: the server has no memory for it (face and content search wait for more RAM).
+# - Jobs one or two at a time: the first upload of a whole phone ran thumbnails and video
+#   transcoding in parallel and went past the memory limit. Slower, but steady.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -11,6 +13,11 @@ data:
   immich.json: |
     {
       "machineLearning": { "enabled": false },
+      "job": {
+        "thumbnailGeneration": { "concurrency": 2 },
+        "metadataExtraction": { "concurrency": 2 },
+        "videoConversion": { "concurrency": 1 }
+      },
       "storageTemplate": {
         "enabled": true,
         "hashVerificationEnabled": true,
