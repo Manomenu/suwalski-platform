@@ -23,9 +23,10 @@ spec:
     storageClass: nas
     size: 10Gi
 
+  # 1Gi since Immich: its first-start migrations (vector indexes) pushed PostgreSQL past 512Mi.
   resources:
-    requests: { cpu: 100m, memory: 256Mi }
-    limits: { memory: 512Mi }
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { memory: 1Gi }
 
   postgresql:
     # VectorChord for Immich (immich database only; the others never create it). Mounted from its
