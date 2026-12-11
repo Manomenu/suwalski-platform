@@ -27,19 +27,6 @@ spec:
   postgresql:
     parameters:
       shared_buffers: 128MB
-    # VectorChord for Immich (immich database only; the others never create it). Mounted from its
-    # extension-only image (Kubernetes image volume), so the PostGIS image above stays as it is.
-    # It must be preloaded: changing this list restarts PostgreSQL, a short outage for every project.
-    shared_preload_libraries:
-      - vchord.so
-    extensions:
-      - name: vchord
-        image:
-          reference: ghcr.io/tensorchord/vchord-scratch:pg17-v1.1.1
-        extension_control_path:
-          - /usr/share/postgresql/17
-        dynamic_library_path:
-          - /usr/lib/postgresql/17/lib
 
   # One login role per project and environment. The password comes from the Secret of the
   # same name in this namespace, which the project's setup.sh creates (database_access).
