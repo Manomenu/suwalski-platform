@@ -105,10 +105,6 @@ data:
             icon: mdi-timer-outline
             href: http://traggo.k8s.suwalski.internal
             description: czas pracy dla klientów (tylko sieć domowa)
-        - Phone backup:
-            icon: immich.svg
-            href: http://immich.k8s.suwalski.internal
-            description: zdjęcia i nagrania z telefonu, kopia na NAS-ie
     - Dom:
         - AdGuard:
             icon: adguard-home.svg
@@ -123,6 +119,10 @@ data:
             icon: openmediavault.svg
             href: http://openmediavault.suwalski.internal
             description: NAS (192.168.0.197)
+        - Phone backup:
+            icon: immich.svg
+            href: http://immich.k8s.suwalski.internal
+            description: zdjęcia i nagrania z telefonu, kopia na NAS-ie
         - Jellyfin:
             icon: jellyfin.svg
             href: http://jellyfin.suwalski.internal:8096
