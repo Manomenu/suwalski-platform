@@ -14,7 +14,10 @@ spec:
   # PostgreSQL with PostGIS (CloudNativePG's "standard" flavour; PostGIS has no "minimal" one).
   # grzyby needs PostGIS; the extension is only present in a database that creates it
   # (databases.yaml), so the others are unaffected. Pinned to one build.
-  imageName: ghcr.io/cloudnative-pg/postgis:17.11-3.6.4-202609281652-standard-trixie
+  # PostgreSQL 18 since 11.12.2026: image-volume extensions (VectorChord for Immich) need it. The
+  # major upgrade was CloudNativePG's offline pg_upgrade, triggered by this line; a full
+  # pg_dumpall was taken before it. Same PostGIS (3.6.4) and the same OS (trixie) on both sides.
+  imageName: ghcr.io/cloudnative-pg/postgis:18.6-3.6.4-202610261018-standard-trixie
 
   storage:
     storageClass: nas
