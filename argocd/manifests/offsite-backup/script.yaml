@@ -5,8 +5,8 @@
 # Each run reports to Gatus (external endpoint, heartbeat): a failure, or no report at all,
 # ends up on Discord.
 #
-# WHAT is backed up is decided here. Left out on purpose: b2b (client data), the owner's ID scan,
-# the PostgreSQL dumps and the Proxmox backups (they live on the NAS only).
+# WHAT is backed up is decided here. Left out on purpose: b2b (client data), the PostgreSQL
+# dumps and the Proxmox backups (they live on the NAS only).
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -37,8 +37,7 @@ data:
         # --host: pods change names every night, the parent snapshot is found by host.
         # Immich's thumbnails and transcoded videos are rebuilt from the originals: not worth paying for.
         restic backup --host k3s --one-file-system \
-          --exclude Phone/thumbs --exclude Phone/encoded-video \
-          --exclude "$SRC/random/photos/dowod.jpg" $PATHS   # the owner's ID: never off the NAS
+          --exclude Phone/thumbs --exclude Phone/encoded-video $PATHS
         restic forget --host k3s --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
         ;;
       verify)

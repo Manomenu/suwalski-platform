@@ -77,7 +77,7 @@ Dlatego co noc restic wysyła zmiany do Backblaze B2 (`argocd/manifests/offsite-
 | Co | Gdzie / jak |
 | --- | --- |
 | Kopiowane | `Phone` (bez miniatur i przekodowanych filmów Immicha), `kariera`, `Pictures`, `Videos`, `random`, `obsidian-vault` |
-| Celowo nie | `b2b` (dane klientów), skan dowodu (`random/photos/dowod.jpg`), zrzuty PostgreSQL, kopie Proxmoksa |
+| Celowo nie | `b2b` (dane klientów), zrzuty PostgreSQL, kopie Proxmoksa |
 | Dostęp do NAS | eksport NFS `/export/home` (NFSv4: `/home`), tylko dla 192.168.0.119, **ro**, no_root_squash ← omv-rpc |
 | Cel | bucket `suwalski-nas-offsite-c3eaa9`, EU Central, prywatny, „Keep only the last version” |
 | Szyfrowanie | restic szyfruje przed wysłaniem; hasło `RESTIC_PASSWORD` w `.secrets/platform.env` i w Bitwardenie |
