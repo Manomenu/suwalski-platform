@@ -17,7 +17,7 @@ data:
     set -eu
     MODE="$1"
     SRC=/nas/maniumek
-    PATHS="Phone kariera Pictures Videos random"
+    PATHS="Phone kariera Pictures Videos random obsidian-vault"
     export RESTIC_CACHE_DIR=/cache
 
     report() {
