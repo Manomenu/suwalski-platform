@@ -47,7 +47,7 @@ data:
         # One random file from the latest snapshot, restored and compared with the original.
         FILE="$(restic ls --host k3s latest | grep "/Phone/library/.*\.[A-Za-z0-9]*$" | shuf -n 1)"
         restic restore --host k3s latest --target /restore --include "$FILE"
-        cmp "/restore$FILE" "$FILE"
+        cmp "/restore$FILE" "$SRC$FILE"   # restic lists paths relative to $SRC
         echo "restored and identical: $FILE"
         ;;
       *)
