@@ -1,0 +1,19 @@
+# Immich settings kept in git. With a config file the web UI cannot change settings
+# (https://docs.immich.app/install/config-file); a change is a commit here.
+#
+# - Storage template on: originals land as <year>/<month>/<file name>, browsable on the share.
+# - Machine learning off: the server has no memory for it (face and content search wait for more RAM).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: immich-config
+data:
+  immich.json: |
+    {
+      "machineLearning": { "enabled": false },
+      "storageTemplate": {
+        "enabled": true,
+        "hashVerificationEnabled": true,
+        "template": "{{y}}/{{MM}}/{{filename}}"
+      }
+    }

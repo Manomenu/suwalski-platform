@@ -78,6 +78,15 @@ data:
         alerts:
           - type: discord
 
+      - name: Phone backup (Immich)
+        group: platforma
+        url: "http://immich-server.immich.svc.cluster.local/api/server/ping"
+        interval: 2m
+        conditions:
+          - "[STATUS] == 200"
+        alerts:
+          - type: discord
+
       # ── automat-operat-dev ─────────────────────────────────────────────────────
       - name: automat-operat-dev — strona
         group: automat-operat-dev

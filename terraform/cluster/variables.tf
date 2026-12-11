@@ -131,9 +131,9 @@ variable "vm_cores" {
 }
 
 variable "vm_memory_mb" {
-  description = "Memory in MB. Monitoring (Prometheus and Grafana) only fits from ~6 GB."
+  description = "Memory in MB. 8 GB since Immich (its server alone needs ~1.5 GB); the Proxmox host has 16 GB, OMV takes 4."
   type        = number
-  default     = 6144
+  default     = 8192
 
   validation {
     condition     = var.vm_memory_mb >= 2048

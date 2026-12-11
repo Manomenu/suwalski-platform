@@ -53,3 +53,18 @@ włączony wcześniej) nie spełnia wymagań Postgresa w ogóle.
 - **Restart OMV** = przestój aplikacji na NAS-ie (wolumeny czekają, aż NFS wróci).
 - Klasa `nas` ma `reclaimPolicy: Retain`: usunięty wolumen zostaje na dysku jako `Released`;
   dane kasuje się świadomie (`kubectl delete pv …` i katalog w `/mnt/nas`).
+
+## Immich: zdjęcia wprost na macierzy
+
+Biblioteka Immich nie stoi na klasie `nas` (dysk 100 GB w maszynie k3s), tylko w folderze
+współdzielonym OMV, podpiętym do klastra po NFS (`argocd/manifests/immich/library.yaml`):
+
+```
+RAID1 btrfs → udział SMB właściciela → folder „Phone” = folder współdzielony „phone”
+  └─ eksport NFS /export/phone (NFSv4: /phone), tylko dla 192.168.0.119, rw,no_root_squash  ← omv-rpc
+       └─ PV immich-library → /data w podzie immich-server
+```
+
+Oryginały leżą w `Phone/library/<użytkownik>/<rok>/<miesiąc>/` i są widoczne z komputera w
+udziale SMB. Węzeł potrzebuje `nfs-common` — instaluje go `just cluster nas-disk`. Baza Immich jest
+we wspólnym PostgreSQL (klasa `nas`), bo Postgres nie może stać na udziale sieciowym.

@@ -165,6 +165,9 @@ if cluster_available; then
     discord_channel suw-platf-notif "${CURRENT[DISCORD_SUW_PLATF_NOTIF]}"
     discord_channel suw-platf-deployments-notif "${CURRENT[DISCORD_SUW_PLATF_DEPLOYMENTS_NOTIF]}"
 
+    # Immich (argocd/manifests/immich/): its role and database are in argocd/manifests/postgres/.
+    database_access immich immich
+
     if [ "${CURRENT[TS_AUTHKEY]}" != off ]; then
         secret tailscale tailscale-auth "TS_AUTHKEY=${CURRENT[TS_AUTHKEY]}"
     else

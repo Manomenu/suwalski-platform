@@ -44,7 +44,9 @@ resource "proxmox_storage_nfs" "nas" {
   nodes   = [var.node_name]
   server  = var.nas_server
   export  = var.nas_export
-  content = ["images"]
+  # backup: the nightly vzdump job "daily-nas" (set up on the host, not here) writes VM backups to
+  # this storage. Without it an apply removes the type and that job fails at 02:30.
+  content = ["images", "backup"]
 }
 
 resource "proxmox_virtual_environment_vm" "k3s" {

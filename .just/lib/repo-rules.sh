@@ -163,7 +163,9 @@ done
 #     call has no password and no one to use it.
 CALLED_ROLES="$(tracked '*.sh' | grep -v '^scripts/.internal/lib.sh$' | xargs grep -hE '^[[:space:]]*database_access[[:space:]]' |
     sed -E 's/^[[:space:]]*database_access[[:space:]]+[^[:space:]]+[[:space:]]+"?([A-Za-z0-9_-]+)"?.*/\1/' | sort -u || true)"
-ROLES="$(sed -n 's/^      - name:[[:space:]]*//p' argocd/manifests/postgres/cluster.yaml | sort -u)"
+# Only the list under managed.roles: other lists in the Cluster (extensions) also have `- name:`.
+ROLES="$(awk '/^  managed:/ {m = 1; next} /^  [^ ]/ {m = 0} m && /^    roles:/ {r = 1; next} m && /^    [^ ]/ {r = 0}
+    m && r && /^      - name:/ {print $3}' argocd/manifests/postgres/cluster.yaml | sort -u)"
 # `name:` directly under spec: — the database's name (metadata.name is the dashed one).
 DATABASES="$(awk '/^---/ {spec = 0} /^spec:/ {spec = 1} spec && /^  name:/ {print $2}' argocd/manifests/postgres/databases.yaml | sort -u)"
 for role in $CALLED_ROLES; do

@@ -1,0 +1,34 @@
+# Immich — phone backup: photos and videos from the phone land on the NAS by themselves, browsed at
+# http://immich.k8s.suwalski.internal (home network and the tailnet's subnet route).
+#
+# Manifests in THIS repo (argocd/manifests/immich/), like Traggo: upstream images, not our code.
+# The database is in the shared PostgreSQL (argocd/manifests/postgres/, role and Database "immich").
+# Spec: docs/visual/spec/2026-12-11-kopia-telefonu-immich.html
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: immich
+  namespace: argocd
+  # Alerts (terraform/platform/notifications.tf): failures to #suw-platf-notif.
+  # Remove a line to silence that event for this environment.
+  annotations:
+    notifications.argoproj.io/subscribe.on-sync-failed.suw-platf-notif: ""
+    notifications.argoproj.io/subscribe.on-health-degraded.suw-platf-notif: ""
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/Manomenu/suwalski-platform.git
+    targetRevision: master
+    path: argocd/manifests/immich
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: immich
+
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepares the k3s machine's NAS disk (scsi1, created by terraform/cluster): an ext4 file
-# system labelled "nas", mounted at /mnt/nas, in fstab. Safe to run again: it never formats
+# system labelled "nas", mounted at /mnt/nas, in fstab; and the NFS client for NAS volumes. Safe to run again: it never formats
 # a disk that already has a file system, and skips what is already in place.
 #
 # Not in cloud-init on purpose: cloud-init runs once, and changing its template recreates the
@@ -31,4 +31,7 @@ LINE="LABEL=nas $MOUNT ext4 defaults,nofail,x-systemd.device-timeout=30s 0 2"
 grep -q "^LABEL=nas " /etc/fstab || { echo "$LINE" >> /etc/fstab; systemctl daemon-reload; }
 mountpoint -q "$MOUNT" || mount "$MOUNT"
 df -h "$MOUNT"
+
+# NFS client for volumes that live on the NAS array itself (Immich's library, argocd/manifests/immich/).
+dpkg -s nfs-common >/dev/null 2>&1 || { echo "installing nfs-common"; apt-get -qq update && apt-get -qq install -y nfs-common; }
 REMOTE

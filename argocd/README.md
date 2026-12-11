@@ -11,6 +11,7 @@ apps/                                 Application'y — root app czyta ten katal
 │   ├── cloudnative-pg.yaml           operator PostgreSQL — chart upstream, bez manifests/
 │   ├── postgres.yaml                 jeden współdzielony PostgreSQL: bazy i role projektów
 │   ├── tailscale.yaml                węzeł w tailnecie — wyjście do maszyn tylko z Tailscale
+│   ├── immich.yaml                   kopia zdjęć i nagrań z telefonu na NAS pod immich.k8s.suwalski.internal
 │   └── traggo.yaml                   czas pracy dla klientów (tylko sieć domowa) pod traggo.k8s.suwalski.internal
 └── projects/                         aplikacje — po pliku na projekt i środowisko
     ├── suwalski-investing-tools.yaml namespace suw-inv-tools
@@ -26,6 +27,11 @@ manifests/                            manifesty elementów platformy, które nie
 ├── postgres/                         para z apps/platform/postgres.yaml
 │   ├── cluster.yaml                  instancja „shared” na klasie nas + role projektów
 │   └── databases.yaml                po bazie na projekt i środowisko
+├── immich/                           para z apps/platform/immich.yaml
+│   ├── library.yaml                  wolumen NFS na macierzy NAS (folder Phone, docs/nas.md)
+│   ├── config.yaml                   ustawienia Immich w gicie (szablon rok/miesiąc, bez ML)
+│   ├── server.yaml                   serwer + ingress
+│   └── valkey.yaml                   kolejka zadań
 ├── tailscale/                        para z apps/platform/tailscale.yaml
 │   └── daemonset.yaml
 └── traggo/                           para z apps/platform/traggo.yaml

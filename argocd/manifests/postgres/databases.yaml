@@ -55,3 +55,25 @@ spec:
     name: shared
   name: suwinvtools
   owner: suwinvtools
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: immich
+spec:
+  cluster:
+    name: shared
+  name: immich
+  owner: immich
+  # Created by the operator as a superuser: the immich role cannot create them, and Immich runs
+  # without superuser when they exist (https://docs.immich.app/administration/postgres-standalone).
+  # vchord needs vector; earthdistance needs cube.
+  extensions:
+    - name: vector
+      ensure: present
+    - name: vchord
+      ensure: present
+    - name: cube
+      ensure: present
+    - name: earthdistance
+      ensure: present

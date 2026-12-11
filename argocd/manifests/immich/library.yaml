@@ -1,0 +1,41 @@
+# The media of Immich (originals, thumbnails, transcoded videos) on the NAS array itself, not in
+# the k3s machine's disk: the photos outlive the machine (docs/nas.md), and the originals are
+# browsable in the "Phone" folder of the owner's SMB share.
+#
+# OMV: shared folder "phone" = the "Phone" folder inside the owner's share, NFS export
+# /export/phone for 192.168.0.119 only (rw, no_root_squash — the server writes as root),
+# mounted over NFSv4 as /phone.
+# Made by hand, like the other OMV settings (docs/nas.md). The node needs nfs-common
+# (just cluster nas-disk installs it).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: immich-library
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes: [ReadWriteOnce]
+  # The photos are the point: never deleted with the claim.
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.2, hard]
+  nfs:
+    server: 192.168.0.197
+    path: /phone   # NFSv4: relative to the export root /export (fsid=0)
+  claimRef:
+    namespace: immich
+    name: immich-library
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-library
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  storageClassName: ""
+  volumeName: immich-library
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Ti
