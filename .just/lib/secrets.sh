@@ -38,7 +38,14 @@ case "$(bw status | jq -r .status)" in
         export BW_SESSION
         ;;
 esac
-bw sync >/dev/null
+# A login that Bitwarden revoked (expired, logged out elsewhere) still unlocks locally, but sync
+# fails with invalid_grant — only a fresh login helps.
+bw sync >/dev/null 2>&1 || {
+    echo "Bitwarden refused the saved login (expired or revoked) — once, in a terminal:" >&2
+    echo "  bw logout; bw config server $SERVER && bw login" >&2
+    echo "then run this again." >&2
+    exit 1
+}
 
 folder_id() {
     local id
